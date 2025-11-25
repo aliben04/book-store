@@ -11,13 +11,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.bookstore.adapter.BookAdapter
 import com.example.bookstore.service.BookService
 import com.google.android.material.appbar.MaterialToolbar
 
 class SearchActivity : AppCompatActivity() {
     private lateinit var search: EditText
-    private lateinit var listBooks: ListView
+    private lateinit var listBooks: RecyclerView
     private lateinit var books: BookService
     private lateinit var adapter: BookAdapter
     private lateinit var btn_search: Button
@@ -32,7 +34,7 @@ class SearchActivity : AppCompatActivity() {
 
         search=findViewById(R.id.search)
         btn_search=findViewById(R.id.btn_search)
-        listBooks=findViewById(R.id.lvBooks)
+        listBooks=findViewById(R.id.rvBooks)
 
         books= BookService.instance!!
 
@@ -53,6 +55,7 @@ class SearchActivity : AppCompatActivity() {
             Toast.makeText(this, "No books found", Toast.LENGTH_SHORT).show()
         }
         adapter=BookAdapter(this, newList)
+        listBooks.layoutManager = LinearLayoutManager(this)
         listBooks.adapter= adapter
 
     }

@@ -15,8 +15,7 @@
         android:layout_height="100dp"
         android:src="@drawable/ic_launcher_background"
         android:id="@+id/image"
-        android:focusable="false"
-        android:clickable="false" />
+      />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -24,8 +23,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:padding="10dp"
-        android:focusable="false"
-        android:clickable="false">
+   >
 
         <TextView
             android:layout_width="match_parent"
@@ -36,8 +34,7 @@
             android:textSize="20sp"
             android:layout_marginBottom="3dp"
             android:textStyle="bold"
-            android:focusable="false"
-            android:clickable="false" />
+         />
 
         <TextView
             android:layout_width="match_parent"
@@ -47,8 +44,7 @@
             android:text="haha"
             android:layout_marginBottom="3dp"
             android:textSize="16sp"
-            android:focusable="false"
-            android:clickable="false" />
+      />
 
         <TextView
             android:layout_width="match_parent"
@@ -57,17 +53,14 @@
             android:id="@+id/lang_book"
             android:text="haha"
             android:textSize="16sp"
-            android:focusable="false"
             android:layout_marginBottom="3dp"
-            android:clickable="false" />
+             />
 
         <TextView
             android:id="@+id/id"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:visibility="gone"
-            android:focusable="false"
-            android:clickable="false" />
+            android:visibility="gone" />
 
     </LinearLayout>
 </LinearLayout>

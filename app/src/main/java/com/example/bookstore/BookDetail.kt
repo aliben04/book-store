@@ -2,6 +2,7 @@ package com.example.bookstore
 
 import android.net.Uri
 import android.os.Bundle
+import android.view.MenuItem
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -10,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.bookstore.classes.Book
 import com.example.bookstore.databinding.ActivityBookDetailBinding
 import com.example.bookstore.service.BookService
+import com.google.android.material.appbar.MaterialToolbar
 
 class BookDetail : AppCompatActivity() {
     private lateinit var binding: ActivityBookDetailBinding
@@ -25,6 +27,9 @@ class BookDetail : AppCompatActivity() {
         enableEdgeToEdge()
         binding = ActivityBookDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         image = binding.image
         book_name = binding.bookName
@@ -32,32 +37,21 @@ class BookDetail : AppCompatActivity() {
         lang_book = binding.langBook
         year = binding.year
         story = binding.story
-        val intent = intent
-        val idInt = intent.getIntExtra("id",-1)
 
-
-        bookService = BookService.instance!!
-
+        val idInt = intent.getIntExtra("id", -1)
         if (idInt == -1) {
             Toast.makeText(this, "Invalid book id", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
-        if (idInt == null) {
-            Toast.makeText(this, "Invalid book id", Toast.LENGTH_SHORT).show()
-            finish()
-            return
-        }
-
+        bookService = BookService.instance!!
         val book = bookService.findByIdBook(idInt)
-
         if (book == null) {
             Toast.makeText(this, "Book not found", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
-
 
         book_name.text = book.title
         nbr_page.text = book.pageCount.toString()
@@ -65,9 +59,27 @@ class BookDetail : AppCompatActivity() {
         year.text = book.yearProduct.toString()
         story.text = book.storyBook
 
-        book.imageUri?.let {
-            image.setImageURI(Uri.parse(it))
-        } ?: image.setImageResource(R.drawable.book_harrypotter)
+        val imageUri = book.imageUri
+        if (!imageUri.isNullOrEmpty()) {
+            try {
+                val uri = Uri.parse(imageUri)
+                image.setImageURI(uri)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                image.setImageResource(R.drawable.book_harrypotter)
+            }
+        } else {
+            image.setImageResource(R.drawable.book_harrypotter)
+        }
+
+    }
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return if (item.itemId == android.R.id.home) {
+            finish()
+            true
+        } else {
+            super.onOptionsItemSelected(item)
+        }
     }
 
 }

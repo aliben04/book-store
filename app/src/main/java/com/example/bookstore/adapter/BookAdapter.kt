@@ -16,84 +16,76 @@ import android.widget.BaseAdapter
 import android.widget.ImageView
 import android.widget.PopupMenu
 import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
 import com.example.bookstore.BookDetail
 import com.example.bookstore.MainActivity
 import com.example.bookstore.R
 import com.example.bookstore.classes.Book
 
-class BookAdapter(activity: Activity, book: List<Book>): BaseAdapter() {
-    private var books: List<Book>
-    private val inflater: LayoutInflater
-    private val activity: Activity
+class BookAdapter(private val activity: Activity,private val  books: List<Book>): RecyclerView.Adapter<BookAdapter.BookViewHolder>() {
+    class BookViewHolder(itemView: View): RecyclerView.ViewHolder(itemView){
 
-    init {
-        this.books = book
-        this.activity = activity
-        inflater = activity.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
+        val book_name = itemView.findViewById<TextView>(R.id.book_name)
+        val image = itemView.findViewById<ImageView>(R.id.image)
+        val page_count = itemView.findViewById<TextView>(R.id.nmb_page)
+        val lang_book = itemView.findViewById<TextView>(R.id.lang_book)
+        val id = itemView.findViewById<TextView>(R.id.id)
+    }
+    override fun onCreateViewHolder (parent: ViewGroup,viewType: Int
+    ): BookViewHolder {
+        val view= LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_book,parent,false)
+        return BookViewHolder(view)
     }
 
-    override fun getCount() = books.size
+    override fun onBindViewHolder(
+        holder: BookViewHolder,
+        position: Int
+    ) {
+        val book=books[position]
+        holder.book_name.text=book.title
+        holder.id.text=book.id.toString()
+        holder.page_count.text=book.pageCount.toString()
+        holder.lang_book.text=book.language
 
-    override fun getItem(i: Int) = books[i]
+        book.imageUri?.let { holder.image.setImageURI(Uri.parse(it))
+        }?:holder.image.setImageResource(R.drawable.book_harrypotter)
 
-    override fun getItemId(p0: Int) = books[p0].id.toLong()
-
-    @SuppressLint("ViewHolder")
-    override fun getView(i: Int, convertView: View?, parent: ViewGroup): View {
-
-        val view: View = inflater.inflate(R.layout.item_book, parent, false);
-        val book_name = view.findViewById<TextView>(R.id.book_name)
-        val image = view.findViewById<ImageView>(R.id.image)
-        val page_count = view.findViewById<TextView>(R.id.nmb_page)
-        val lang_book = view.findViewById<TextView>(R.id.lang_book)
-        val id = view.findViewById<TextView>(R.id.id)
-
-        lang_book.text = books[i].language
-        page_count.text = books[i].pageCount.toString()
-        id.text = books[i].id.toString()
-        book_name.text = books[i].title
-
-        books[i].imageUri?.let { uriString ->
-            image.setImageURI(Uri.parse(uriString))
-        } ?: image.setImageResource(R.drawable.book_harrypotter)
-
-        view.setOnClickListener {
-            val intent = Intent(view.context, BookDetail::class.java)
-            intent.putExtra("id", books[i].id)
-            view.context.startActivity(intent)
+        holder.image.setOnClickListener {
+            showImageDialog(book.imageUri)
         }
 
-        image.setOnClickListener {showImageDialog(books[i].imageUri)}
-
-        view.setOnLongClickListener {
-            val popup = PopupMenu(view.context, view)
+        holder.itemView.setOnClickListener {
+            val context = holder.itemView.context
+            val intent = Intent(context, BookDetail::class.java)
+            intent.putExtra("id", book.id)
+            activity.startActivity(intent)
+        }
+        holder.itemView.setOnLongClickListener {
+            val popup = PopupMenu(activity, holder.itemView)
             popup.menuInflater.inflate(R.menu.book_menu, popup.menu)
 
             popup.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
-
                     R.id.menu_edit -> {
-                        (view.context as MainActivity).editBook(books[i])
+                        (activity as MainActivity).editBook(book)
                         true
                     }
 
                     R.id.menu_delete -> {
-                        (view.context as MainActivity).deleteBook(books[i])
+                        (activity as MainActivity).deleteBook(book)
                         true
                     }
 
-                    else -> {
-                        false
-                    }
+                    else -> false
                 }
             }
 
             popup.show()
-            false
+            true
         }
-        return view
-    }
 
+    }
     private fun showImageDialog(imageUri: String?) {
         val dialog = Dialog(activity)
 
@@ -114,5 +106,10 @@ class BookAdapter(activity: Activity, book: List<Book>): BaseAdapter() {
 
         dialog.show()
     }
+
+    override fun getItemCount() = books.size
+
+
 }
+
 

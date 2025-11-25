@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.MenuItem
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
@@ -17,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bookstore.service.BookService
+import com.google.android.material.appbar.MaterialToolbar
 
 class EditBookActivity : AppCompatActivity() {
 
@@ -36,6 +38,9 @@ class EditBookActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_edit_book)
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         // init views
         bookImage = findViewById(R.id.bookImage)
@@ -122,6 +127,14 @@ class EditBookActivity : AppCompatActivity() {
         if (requestCode == 200 && resultCode == Activity.RESULT_OK) {
             selectedImageUri = data?.data
             bookImage.setImageURI(selectedImageUri)
+        }
+    }
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return if (item.itemId == android.R.id.home) {
+            finish()
+            true
+        } else {
+            super.onOptionsItemSelected(item)
         }
     }
 }
